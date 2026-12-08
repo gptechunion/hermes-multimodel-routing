@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: bash -n install.sh uninstall.sh
+      - name: ShellCheck
+        run: shellcheck -S warning install.sh uninstall.sh
+      - name: Python
+        run: python3 -m py_compile tools/agents-watch.py
+      - name: Viewer demo
+        run: python3 tools/agents-watch.py --demo
+      - name: Presets are valid
+        run: |
+          python3 - <<'PY'
+          import json, glob
+          for f in glob.glob("presets/*.json"):
+              d = json.load(open(f))
+              for key in ("name", "summary", "requires_providers", "main", "routes", "fallback", "aux"):
+                  assert key in d, f"{f}: missing {key}"
+              names = [r["name"] for r in d["routes"]]
+              assert len(names) == len(set(names)), f"{f}: duplicate route names"
+              for r in d["routes"]:
+                  for key in ("name", "description", "provider", "model"):
+                      assert r.get(key), f"{f}: route missing {key}"
+              print("ok", f)
+          PY

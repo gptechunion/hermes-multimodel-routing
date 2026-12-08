@@ -1,0 +1,34 @@
+{
+  "name": "balanced",
+  "summary": "ChatGPT does the everyday work, Claude Opus steps in for the hard parts.",
+  "requires_providers": ["openai-codex", "anthropic"],
+  "main": { "provider": "openai-codex", "model": "gpt-6.2-sol" },
+  "routes": [
+    {
+      "name": "fast",
+      "description": "Unambiguous routine: lookups, summaries, data extraction, simple mechanical edits. Not for anything vague.",
+      "provider": "openai-codex",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "low",
+      "fallback_providers": []
+    },
+    {
+      "name": "dev",
+      "description": "Self-contained implementation of a clear spec, or an independent review of a significant change in a fresh context.",
+      "provider": "openai-codex",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "fallback_providers": [{ "provider": "anthropic", "model": "claude-sonnet-5-5" }]
+    },
+    {
+      "name": "deep",
+      "description": "Architecture, specs, hard programming, integrations, debugging, and problems worth handing to an expert straight away.",
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "reasoning_effort": "medium",
+      "fallback_providers": [{ "provider": "openai-codex", "model": "gpt-6.2-sol" }]
+    }
+  ],
+  "fallback": [{ "provider": "anthropic", "model": "claude-sonnet-5-5" }],
+  "aux": { "provider": "openai-codex", "model": "gpt-6-luna", "tasks": ["compression", "title_generation"] }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "chatgpt-only",
+  "summary": "One ChatGPT subscription, two models: Luna for chores, Sol for real work.",
+  "requires_providers": ["openai-codex"],
+  "main": { "provider": "openai-codex", "model": "gpt-6.2-sol" },
+  "routes": [
+    {
+      "name": "fast",
+      "description": "Unambiguous routine: lookups, summaries, data extraction, simple mechanical edits. Not for anything vague.",
+      "provider": "openai-codex",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "low",
+      "fallback_providers": []
+    },
+    {
+      "name": "dev",
+      "description": "Self-contained implementation of a clear spec, or an independent review of a significant change in a fresh context.",
+      "provider": "openai-codex",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "fallback_providers": []
+    },
+    {
+      "name": "deep",
+      "description": "Architecture, specs, hard programming, integrations, debugging, and problems that need the most careful reasoning.",
+      "provider": "openai-codex",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "high",
+      "fallback_providers": []
+    }
+  ],
+  "fallback": [],
+  "aux": { "provider": "openai-codex", "model": "gpt-6-luna", "tasks": ["compression", "title_generation"] }
+}
