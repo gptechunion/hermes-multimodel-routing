@@ -2,7 +2,17 @@
 # hermes-multimodel-routing — uninstaller
 set -euo pipefail
 
-HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+# Resolve the Hermes home in a form both bash and a native python3 accept.
+# Windows installs live in %LOCALAPPDATA%\hermes, not ~/.hermes.
+if [[ -n "${HERMES_HOME:-}" ]]; then
+  HERMES_HOME="$(cygpath -m "$HERMES_HOME" 2>/dev/null || printf '%s' "$HERMES_HOME")"
+elif [[ -d "$HOME/.hermes" ]]; then
+  HERMES_HOME="$HOME/.hermes"
+elif [[ -n "${LOCALAPPDATA:-}" ]] && [[ -d "$(cygpath -u "$LOCALAPPDATA" 2>/dev/null || printf '%s' "$LOCALAPPDATA")/hermes" ]]; then
+  HERMES_HOME="$(cygpath -m "$LOCALAPPDATA" 2>/dev/null || printf '%s' "$LOCALAPPDATA")/hermes"
+else
+  HERMES_HOME="$HOME/.hermes"
+fi
 MARK_START="<!-- hermes-multimodel-routing:start -->"
 MARK_END="<!-- hermes-multimodel-routing:end -->"
 RESTORE=""
