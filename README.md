@@ -80,6 +80,10 @@ cd hermes-multimodel-routing
 Then open a new chat (`/new`) and give it something real. Plain questions stay on one model.
 That's the point. When you want subagents for sure, say *"split this into subtasks"*.
 
+**Windows:** run the installer from Git Bash (the shell Hermes itself uses on Windows), not from
+PowerShell or `cmd`. Nothing else to do — the scripts hand native `C:/...` paths to `python3` and
+`hermes`, and they find a Windows Hermes home in `%LOCALAPPDATA%\hermes` on their own.
+
 ## What the installer does
 
 1. Checks your Hermes version and which subscriptions are connected.
@@ -172,6 +176,10 @@ the installer.
 
 Hermes Agent 0.23.6 on macOS, `advanced-delegation` 1.2.0, ChatGPT Plus and Claude Pro.
 Tested end to end in a throwaway profile: install, rerun, a live routed task, uninstall, restore.
+
+Also tested on Windows 10 with Hermes Agent 0.23.1 in Git Bash: install, dry run, and one live
+task per route (`fast` → gpt-6-luna, `dev` → gpt-6.2-sol, `deep` → claude-opus-5-5), plus the
+viewer.
 
 If it works for you on Linux, WSL or another setup, please open an issue and say so.
 

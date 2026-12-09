@@ -3,8 +3,21 @@
 # Splits Hermes subagent work across the subscriptions you already pay for.
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+# Native path (C:/... on Windows): git-bash's /c/... form is invisible to the
+# native python3 and hermes binaries this script calls.
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && { pwd -W 2>/dev/null || pwd; })"
+
+# Resolve the Hermes home in a form both bash and a native python3 accept.
+# Windows installs live in %LOCALAPPDATA%\hermes, not ~/.hermes.
+if [[ -n "${HERMES_HOME:-}" ]]; then
+  HERMES_HOME="$(cygpath -m "$HERMES_HOME" 2>/dev/null || printf '%s' "$HERMES_HOME")"
+elif [[ -d "$HOME/.hermes" ]]; then
+  HERMES_HOME="$HOME/.hermes"
+elif [[ -n "${LOCALAPPDATA:-}" ]] && [[ -d "$(cygpath -u "$LOCALAPPDATA" 2>/dev/null || printf '%s' "$LOCALAPPDATA")/hermes" ]]; then
+  HERMES_HOME="$(cygpath -m "$LOCALAPPDATA" 2>/dev/null || printf '%s' "$LOCALAPPDATA")/hermes"
+else
+  HERMES_HOME="$HOME/.hermes"
+fi
 MIN_HERMES="0.22.5"
 MARK_START="<!-- hermes-multimodel-routing:start -->"
 MARK_END="<!-- hermes-multimodel-routing:end -->"

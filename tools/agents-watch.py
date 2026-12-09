@@ -20,7 +20,21 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-HERMES_HOME = Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes"))
+def _hermes_home() -> Path:
+    """Hermes home: $HERMES_HOME, else ~/.hermes, else the Windows location."""
+    env = os.environ.get("HERMES_HOME")
+    if env:
+        return Path(env)
+    default = Path.home() / ".hermes"
+    if default.is_dir():
+        return default
+    local = os.environ.get("LOCALAPPDATA")
+    if local and (Path(local) / "hermes").is_dir():
+        return Path(local) / "hermes"
+    return default
+
+
+HERMES_HOME = _hermes_home()
 DB = HERMES_HOME / "state.db"
 
 
